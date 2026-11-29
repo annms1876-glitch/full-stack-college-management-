@@ -178,8 +178,8 @@ export async function updateOwnProfile(client, id, { full_name, bio }) {
 }
 
 export async function requestSignedUrl(client, bucket, path) {
-  const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 300);
-  if (error) throw new Error(error.message || 'The download link could not be created');
+  const { data, error } = await client.functions.invoke('get-signed-url', { body: { bucket, path } });
+  if (error) throw new Error(data?.error || error.message || 'The download link could not be created');
   if (!data?.signedUrl) throw new Error('The download link could not be created');
   return data.signedUrl;
 }

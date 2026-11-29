@@ -52,7 +52,7 @@ const datasets = {
   'examination-management': { title: 'Examination Management', subtitle: 'Generic admin records only; schedules are not connected to examinations.', action: 'Add Note', icon: 'file-plus-2' },
 };
 
-const state = { sidebarCollapsed: false, searchOpen: false, theme: window.CampusPulseTheme.getTheme(), profileOpen: false, activeModule: 'dashboard', query: '', tableQuery: '', modal: null, snapshot: null, records: [], statusFilter: '', message: '', busy: false };
+const state = { sidebarCollapsed: false, searchOpen: false, theme: window.CampusPulseTheme.getTheme(), profileOpen: false, activeModule: 'dashboard', query: '', tableQuery: '', modal: null, snapshot: null, records: [], statusFilter: '', message: '', loading: false, busy: false };
 window.addEventListener('campuspulse:theme-change', (event) => { state.theme = event.detail.theme; });
 
 function icon(name, size = 16) { return `<i data-lucide="${name}" width="${size}" height="${size}"></i>`; }
@@ -122,7 +122,9 @@ function render() {
 }
 
 function snapshotData() {
-  return state.snapshot || DEMO_SNAPSHOT;
+  if (portalAuth?.demo) return DEMO_SNAPSHOT;
+  const snapshot = state.snapshot || {};
+  return Object.fromEntries(['profiles', 'courses', 'assignments', 'notices', 'submissions'].map(key => [key, Array.isArray(snapshot[key]) ? snapshot[key] : []]));
 }
 const live = () => Boolean(portalAuth?.client) && !portalAuth?.demo;
 function liveTable(columns, rows, emptyText) {
@@ -132,7 +134,8 @@ function liveTable(columns, rows, emptyText) {
 function livePage({ title, eyebrow, subtitle, actions = '', body = '' }) {
   const notice = portalAuth?.demo
     ? '<p class="card-note" role="status">Anonymous demo · sample rows only; nothing is read from or written to Supabase.</p>'
-    : '<p class="card-note" role="status">Live Supabase data · every row is scoped to your college by row level security.</p>';
+    : state.loading ? '<p class="card-note" role="status">Loading live data…</p>'
+      : state.message ? '' : '<p class="card-note" role="status">Live Supabase data · every row is scoped to your college by row level security.</p>';
   const message = state.message ? `<p class="card-note" role="status">${esc(state.message)}</p>` : '';
   const content = `<main class="main"><section class="page-intro"><div><p class="eyebrow">${esc(eyebrow)}</p><h2 class="headline">${esc(title)}</h2><p class="subhead">${esc(subtitle)}</p></div><div class="inline-actions">${actions}</div></section>${notice}${message}${body}</main>`;
   renderShell(content, title);
@@ -141,7 +144,7 @@ function renderDashboard() {
   const snap = snapshotData();
   const students = snap.profiles.filter(p => p.role === 'student');
   const staff = snap.profiles.filter(p => p.role !== 'student');
-  const enrolments = snap.courses.reduce((total, course) => total + (course.course_enrollments || []).filter(r => r.status === 'active').length, 0);
+  const enrolments = snap.courses.reduce((total, course) => total + (Array.isArray(course.course_enrollments) ? course.course_enrollments : []).filter(r => r.status === 'active').length, 0);
   const pending = snap.submissions.filter(s => s.status === 'submitted').length;
   const kpis = [
     ['Students', String(students.length), live() ? 'profiles.role = student' : 'sample rows', 'graduation-cap', 'success'],
@@ -155,7 +158,7 @@ function renderDashboard() {
   const assignmentRows = snap.assignments.slice(0, 5).map(a => [`<strong>${esc(a.title)}</strong>`, esc(a.course?.code || '—'), esc(new Date(a.due_at).toLocaleDateString()), badge(new Date(a.due_at).getTime() < Date.now() ? 'Closed' : 'Open', new Date(a.due_at).getTime() < Date.now() ? 'neutral' : 'success')]);
   renderShell(`<main class="main">
     <section class="page-intro"><div><p class="eyebrow">CAMPUSPULSE COLLEGE MANAGEMENT</p><h2 class="headline">Admin Dashboard</h2><p class="subhead">${live() ? 'Live institution snapshot from your Supabase project.' : 'Anonymous demo · sample rows only.'}</p></div><div class="inline-actions"><a class="secondary" href="${portalPath('/student-records')}">${icon('user-plus', 14)}Students</a><a class="secondary" href="${portalPath('/faculty-management')}">${icon('users', 14)}Invite Faculty/Admin</a><a class="secondary" href="${portalPath('/notices-announcements')}">${icon('megaphone', 14)}Create Notice</a><a class="secondary" href="${portalPath('/agentic-workflow')}">${icon('sparkles', 14)}Ask AI Agent</a></div></section>
-    ${portalAuth?.demo ? '<p class="card-note" role="status">Anonymous demo · sample rows only; nothing is read from or written to Supabase.</p>' : '<p class="card-note" role="status">Live Supabase data · scoped to your college by row level security.</p>'}
+    ${portalAuth?.demo ? '<p class="card-note" role="status">Anonymous demo · sample rows only; nothing is read from or written to Supabase.</p>' : state.loading ? '<p class="card-note" role="status">Loading live data…</p>' : state.message ? '' : '<p class="card-note" role="status">Live Supabase data · scoped to your college by row level security.</p>'}
     ${state.message ? `<p class="card-note" role="status">${esc(state.message)}</p>` : ''}
     <section class="kpi-grid">${kpis.map(([label, value, caption, ico, tone]) => `<article class="card low kpi-card"><div class="kpi-top"><span>${esc(label)}</span>${icon(ico, 16)}</div><p class="kpi-value">${esc(value)}</p><p class="kpi-caption ${tone}">${esc(caption)}</p></article>`).join('')}</section>
     <section class="detail-grid"><article class="card"><div class="card-header"><h3 class="card-title">Recent notices</h3><a class="info" href="${portalPath('/notices-announcements')}">Manage →</a></div>${noticeRows.length ? `<div class="table-scroll"><table><thead><tr><th>Notice</th><th>Audience</th><th>Author</th><th>Published</th></tr></thead><tbody>${noticeRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="subhead">No notices yet.</p>'}</article><article class="card"><div class="card-header"><h3 class="card-title">Assignments</h3><a class="info" href="${portalPath('/assignment-management')}">Overview →</a></div>${assignmentRows.length ? `<div class="table-scroll"><table><thead><tr><th>Assignment</th><th>Course</th><th>Due</th><th>Status</th></tr></thead><tbody>${assignmentRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="subhead">No assignments yet.</p>'}</article></section>
@@ -258,6 +261,8 @@ function openRecordModal(moduleId) {
 }
 
 function renderDataset(id) {
+  const focusedSearch = document.activeElement?.id === 'table-search';
+  const selection = focusedSearch ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const config = datasets[id];
   const records = datasetRecords(id);
   const query = (state.tableQuery || '').trim().toLowerCase();
@@ -280,6 +285,11 @@ function renderDataset(id) {
     ${table}</main>`;
 
   renderShell(content, config.title);
+  const search = document.getElementById('table-search');
+  if (search && focusedSearch) {
+    search.focus();
+    search.setSelectionRange(...selection);
+  }
   document.getElementById('table-search')?.addEventListener('input', event => { state.tableQuery = event.target.value; renderDataset(id); });
   document.getElementById('status-filter')?.addEventListener('change', event => { state.statusFilter = event.target.value; renderDataset(id); });
   document.getElementById('record-create')?.addEventListener('click', () => { if (!live()) { showToast('Sign in to use live generic records.'); return; } openRecordModal(id); });
@@ -457,7 +467,7 @@ function renderCourses() {
   const facultyOptions = snap.profiles.filter(p => p.role !== 'student').map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.id)}</option>`).join('');
   const studentOptions = snap.profiles.filter(p => p.role === 'student').map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.id)}</option>`).join('');
   const rows = snap.courses.map(course => {
-    const enrolled = (course.course_enrollments || []).filter(r => r.status === 'active').length;
+    const enrolled = (Array.isArray(course.course_enrollments) ? course.course_enrollments : []).filter(r => r.status === 'active').length;
     return [
       `<span class="mono">${esc(course.code)}</span>`,
       `<strong>${esc(course.title)}</strong>`,
@@ -565,15 +575,21 @@ function openRoleModal(userId) {
 async function refresh() {
   if (!portalAuth) return;
   if (!live()) {
+    state.loading = false;
     state.snapshot = DEMO_SNAPSHOT;
     render();
     return;
   }
+  state.snapshot = null;
+  state.loading = true;
+  render();
   try {
     state.snapshot = await loadAdminSnapshot(portalAuth.client);
     state.records = await loadModuleRecords(portalAuth.client);
   } catch (error) {
     state.message = error.message || 'Live data could not load.';
+  } finally {
+    state.loading = false;
   }
   render();
 }

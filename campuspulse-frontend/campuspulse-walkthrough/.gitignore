@@ -1,0 +1,7 @@
+.hyperframes/artifacts/
+.hyperframes/cache/
+.hyperframes/history-id
+.hyperframes/preview/
+.hyperframes/video-state.json
+.thumbnails/
+node_modules/

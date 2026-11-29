@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-const [edge, shared, signature, migration, facultyAuth, adminAuth, studentApi] = await Promise.all([
+const [edge, shared, signature, migration, facultyAuth, facultyData, adminAuth, studentApi] = await Promise.all([
   read('../../supabase/functions/get-signed-url/index.ts'),
   read('../../supabase/functions/_shared/supabase.ts'),
   read('../../supabase/functions/_shared/file-signature.ts'),
   read('../../supabase/migrations/202611260008_portal_wiring_and_signed_url.sql'),
   read('../../campuspulse-frontend/faculty-dashboard/src/portal-auth.js'),
+  read('../../campuspulse-frontend/faculty-dashboard/src/data.js'),
   read('../../campuspulse-admin-dashboard/src/portal-auth.js'),
   read('../../campuspulse-frontend/public/api.js'),
 ]);
@@ -55,7 +56,14 @@ test('magic bytes are verified before a URL is minted', () => {
   assert.match(migration, /submissions_path_extension_match/);
 });
 
-test('portals obtain private files only through storage-issued signed links', () => {
+test('faculty portal obtains private files through the verified signed-URL function', () => {
+  assert.match(facultyData, /functions\.invoke\('get-signed-url', \{ body: \{ bucket, path \} \}\)/);
+  assert.match(facultyData, /if \(error\) throw new Error\(data\?\.error \|\| error\.message/);
+  assert.match(facultyData, /if \(!data\?\.signedUrl\) throw new Error/);
+  assert.doesNotMatch(facultyData, /createSignedUrl\(path, 300\)/);
+});
+
+test('student portal retains its existing storage-issued signed links', () => {
   assert.match(studentApi, /storage\.from\(bucket\)\.createSignedUrl\(path, 300\)/);
   assert.doesNotMatch(studentApi, /functions\.invoke\("get-signed-url"/);
   // links are minted by storage under the assignments policies, not by an Edge function

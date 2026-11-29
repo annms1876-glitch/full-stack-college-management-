@@ -12,8 +12,12 @@ let activeClient;
 export { configured };
 export const supabase = new Proxy({}, { get(_target, property) { if (property === "then") return undefined; return (...args) => { if (!activeClient) throw new Error("Sign in to continue."); return activeClient[property](...args); }; } });
 const client = async () => { activeClient = activeClient || await getSupabase(); return activeClient; };
-const storagePublicUrl = (bucket, path) => `${storageBase}/storage/v1/object/public/${bucket}/${String(path || "").split("/").filter(Boolean).map(encodeURIComponent).join("/")}`;
-const missingStorageMessage = (bucket) => new Error(`Uploads need the "${bucket}" storage bucket. Run supabase/migrations/202611260011_study_hub_and_campus_uploads.sql in the Supabase SQL editor, then reload.`);
+const storagePublicUrl = (bucket, path) => {
+  const base = String(config.supabaseUrl || "").trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(base)) throw new Error("Supabase storage URL is not configured.");
+  return `${base}/storage/v1/object/public/${encodeURIComponent(bucket)}/${String(path || "").split("/").filter(Boolean).map(encodeURIComponent).join("/")}`;
+};
+const missingStorageMessage = (bucket) => new Error(`Uploads need the "${bucket}" storage bucket. Run supabase/migrations/202611260018_private_study_uploads.sql in the Supabase SQL editor, then reload.`);
 const result = async (promise) => { const { data, error } = await promise; if (error) throw error; return data; };
 const currentUser = async () => {
   const clerkUser = await getClerkUser();
@@ -83,6 +87,10 @@ export const api = {
     if (error) throw new Error(error.message || "Could not create a download link.");
     if (!data?.signedUrl) throw new Error("Could not create a download link.");
     return { signedUrl: data.signedUrl };
+  },
+  privateStorageUrl: async (bucket, path) => {
+    if (bucket !== "campus-notes") throw new Error("Unsupported private storage bucket.");
+    return (await api.signedUrl(bucket, path)).signedUrl;
   },
   openSignedUrl: async (bucket, path) => { const { signedUrl } = await api.signedUrl(bucket, path); window.open(signedUrl, "_blank", "noopener,noreferrer"); return signedUrl; },
   // ---- Student social feed, stories and self-service profile ----
@@ -177,7 +185,7 @@ export const api = {
   },
   // ---- Study hub: peer doubts, votes and shared study files ----
   doubts: async (limit = 30) => result((await client()).from("doubts")
-    .select("id,title,body,category,anonymous,attachment_url,attachment_name,created_at,author:profiles!doubts_author_id_fkey(id,full_name,avatar_url),doubt_votes(user_id),doubt_answers(id,body,created_at,author:profiles!doubt_answers_author_id_fkey(id,full_name,avatar_url))")
+    .select("id,title,body,category,anonymous,attachment_url,attachment_path,attachment_name,created_at,author:profiles!doubts_author_id_fkey(id,full_name,avatar_url),doubt_votes(user_id),doubt_answers(id,body,created_at,author:profiles!doubt_answers_author_id_fkey(id,full_name,avatar_url))")
     .order("created_at", { ascending: false }).limit(Math.min(50, Math.max(1, limit)))),
   addDoubtAnswer: async (doubtId, body) => {
     const c = await client(), user = await currentUser(), text = String(body || "").trim();
@@ -190,22 +198,22 @@ export const api = {
     if (!cleanTitle) throw new Error("Write a short question title first.");
     const profile = await result(c.from("profiles").select("college_id").eq("id", user.id).single());
     if (!profile?.college_id) throw new Error("Your profile has no college linked yet, so questions cannot be posted. Ask a college administrator to set your college.");
-    let attachmentUrl = null, attachmentName = null;
+    let attachmentPath = null, attachmentName = null;
     if (file) {
       const checked = await validateUploadFile(file);
       if (!checked.ok) throw new Error(checked.message);
       const path = `${user.id}/notes/${crypto.randomUUID()}-${safeName(file.name).slice(0, 150)}`;
-      const up = await c.storage.from("campus-uploads").upload(path, file, { contentType: file.type, upsert: false });
-      if (up.error) throw /bucket/i.test(up.error.message || "") ? missingStorageMessage("campus-uploads") : up.error;
-      attachmentUrl = storagePublicUrl("campus-uploads", path);
+      const up = await c.storage.from("campus-notes").upload(path, file, { contentType: file.type, upsert: false });
+      if (up.error) throw /bucket/i.test(up.error.message || "") ? missingStorageMessage("campus-notes") : up.error;
       attachmentName = safeName(file.name);
+      attachmentPath = path;
     }
     return result(c.from("doubts").insert({
       author_id: user.id, college_id: profile.college_id, title: cleanTitle.slice(0, 200),
       body: String(body || "").trim().slice(0, 5000),
       category: String(category || "General").slice(0, 60),
-      anonymous: Boolean(anonymous), attachment_url: attachmentUrl, attachment_name: attachmentName,
-    }).select("id,title,body,category,anonymous,attachment_url,attachment_name,created_at").single());
+      anonymous: Boolean(anonymous), attachment_url: null, attachment_path: attachmentPath || null, attachment_name: attachmentName,
+    }).select("id,title,body,category,anonymous,attachment_url,attachment_path,attachment_name,created_at").single());
   },
   voteDoubt: async (doubtId, enabled) => {
     const user = await currentUser(), c = await client();
@@ -215,7 +223,7 @@ export const api = {
   },
   studyResources: async (category) => {
     let query = (await client()).from("study_resources")
-      .select("id,title,description,category,course_code,file_path,file_name,file_size,mime_type,created_at,uploader:profiles!study_resources_uploader_id_fkey(id,full_name)")
+      .select("id,title,description,category,course_code,file_path,file_name,file_size,mime_type,storage_bucket,created_at,uploader:profiles!study_resources_uploader_id_fkey(id,full_name)")
       .order("created_at", { ascending: false }).limit(60);
     if (category) query = query.eq("category", category);
     return result(query);
@@ -229,8 +237,8 @@ export const api = {
     const profile = await result(c.from("profiles").select("college_id").eq("id", user.id).single());
     if (!profile?.college_id) throw new Error("Your profile has no college linked yet, so files cannot be uploaded. Ask a college administrator to set your college.");
     const path = `${user.id}/notes/${crypto.randomUUID()}-${safeName(file.name).slice(0, 150)}`;
-    const up = await c.storage.from("campus-uploads").upload(path, file, { contentType: file.type, upsert: false });
-    if (up.error) throw /bucket/i.test(up.error.message || "") ? missingStorageMessage("campus-uploads") : up.error;
+    const up = await c.storage.from("campus-notes").upload(path, file, { contentType: file.type, upsert: false });
+    if (up.error) throw /bucket/i.test(up.error.message || "") ? missingStorageMessage("campus-notes") : up.error;
     const allowed = ["notes", "summary", "elibrary", "paper"];
     return result(c.from("study_resources").insert({
       uploader_id: user.id, college_id: profile.college_id,
@@ -238,9 +246,9 @@ export const api = {
       description: String(description || "").trim().slice(0, 2000),
       category: allowed.includes(category) ? category : "notes",
       course_code: String(courseCode || "").trim().slice(0, 40),
-      file_path: path, file_name: safeName(file.name).slice(0, 255),
+      file_path: path, storage_bucket: "campus-notes", file_name: safeName(file.name).slice(0, 255),
       file_size: file.size, mime_type: file.type,
-    }).select("id,title,description,category,course_code,file_path,file_name,file_size,mime_type,created_at").single());
+    }).select("id,title,description,category,course_code,file_path,file_name,file_size,mime_type,storage_bucket,created_at").single());
   },
   deleteStudyResource: async (id) => { const user = await currentUser(); return result((await client()).from("study_resources").delete().match({ id, uploader_id: user.id })); },
   storagePublicUrl,

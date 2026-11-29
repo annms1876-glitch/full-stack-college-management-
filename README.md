@@ -1,8 +1,14 @@
 # CampusPulse
 
-**A college-management platform with Student, Faculty, and Admin portals served from one origin.** The Student experience is static-first; Faculty and Admin are separate Vite applications; Supabase provides the data layer and Clerk provides identity.
+**One campus. Three connected perspectives.** CampusPulse is a shared-origin college-management prototype for Students, Faculty, and Admin: student community and study tools alongside staff coursework and campus-management workflows.
 
 ![CampusPulse Student home](docs/screenshots/student-home.png)
+
+## Hackathon demo
+
+[Watch the product walkthrough](campuspulse-frontend/public/assets/campuspulse-walkthrough.mp4) · [Follow the local demo guide](docs/demo-walkthrough.md) · [Review the verified fixes](docs/fix-report.md)
+
+After starting the local preview, open `/faculty/?demo=1` and `/admin/?demo=1` for clearly labelled, read-only sample views. They do not authenticate, connect to Supabase, or save changes. Student pages remain browsable without sign-in, but sign-in and live data require external Clerk/Supabase setup.
 
 ## Run all three portals locally
 
@@ -30,6 +36,7 @@ The root preview is the recommended workflow when testing the home-page portal l
 | Portal or workflow | Implemented behavior | Important boundary |
 |---|---|---|
 | Student | Static campus pages, with live data operations for enrolled courses, assignments, submissions, and signed file downloads. Some interactions remain presentation-only. | Sign-in and persisted data need a configured Clerk/Supabase project. |
+| Study uploads | New study resources and doubt attachments use a private `campus-notes` bucket with short-lived signed links. | Apply the migration before live use. Legacy study/doubt files in public `campus-uploads` remain public until separately moved and revoked. |
 | Faculty | Live views and operations for assigned courses, enrolments, notices, assignments, submissions, grading, and attendance. | Access is checked using the trusted profile role and database row-level security (RLS). |
 | Admin core | Live profile, course, enrolment, notice, and role-management operations; assignment and submission oversight is read-only. | Role changes apply to already provisioned members in the administrator’s college. |
 | Admin modules | The schema includes timetable, scholarship, fee, grievance, support, library, and examination tables. | These Admin menu screens currently store generic `module_records` notes; they are not full workflows for those domains. |

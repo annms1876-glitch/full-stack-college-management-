@@ -125,7 +125,8 @@ export async function startPortalAuth({ onAuthorized }) {
 
   let clerk = null
   let client = null
-  const clientPromise = (async () => {
+  function initializeClient() {
+    return (async () => {
     const config = await readConfig()
     clerk = await loadClerk(config)
     const [{ createClient }] = await withTimeout(
@@ -138,7 +139,9 @@ export async function startPortalAuth({ onAuthorized }) {
       onAuthorized({ user: userForPortal(clerk.user), profile, client, clerk })
     }
     return { clerk, client }
-  })()
+    })()
+  }
+  let clientPromise = initializeClient()
 
   clientPromise.catch((error) => {
     if (LOCAL_DEV_BYPASS && /configuration|CLERK_PUBLISHABLE_KEY|SUPABASE_URL/i.test(error.message || '')) { enterDemo(); return }
@@ -161,7 +164,14 @@ export async function startPortalAuth({ onAuthorized }) {
       setMessage('')
       let attemptedClerk = null
       try {
-        const { clerk: activeClerk, client: activeClient } = await clientPromise
+        let initialized
+        try {
+          initialized = await clientPromise
+        } catch (error) {
+          clientPromise = initializeClient()
+          throw error
+        }
+        const { clerk: activeClerk, client: activeClient } = initialized
         attemptedClerk = activeClerk
         const formData = new FormData(form)
         const result = await withTimeout(

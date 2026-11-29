@@ -66,10 +66,10 @@ function toast(message) {
 function friendly(error) {
   const message = String(error?.message || error || "Something went wrong. Please try again.");
   if (/Could not find the table|schema cache/i.test(message) && /stud|doubt/i.test(message)) {
-    return "The study hub needs its database tables. Run supabase/migrations/202611260011_study_hub_and_campus_uploads.sql in Supabase, then reload.";
+    return "The study hub needs its database tables. Run supabase/migrations/202611260018_private_study_uploads.sql in Supabase, then reload.";
   }
   if (/Bucket not found|bucket/i.test(message) && /upload|attach|file/i.test(message)) {
-    return "Uploads need the campus-uploads bucket. Run supabase/migrations/202611260011_study_hub_and_campus_uploads.sql in Supabase, then reload.";
+    return "Study uploads need the campus-notes bucket. Run supabase/migrations/202611260018_private_study_uploads.sql in Supabase, then reload.";
   }
   if (/row-level security|permission denied|new row violates/i.test(message)) {
     return "Your account is not allowed to do that. Check that your profile is linked to a college.";
@@ -191,7 +191,7 @@ function doubtCard(doubt) {
       <div class="flex flex-col gap-gutter-xs">
         <h2 class="font-title text-title-md ${C.text}">${esc(doubt.title)}</h2>
         ${doubt.body ? `<p class="font-body text-body-md ${C.muted} whitespace-pre-line">${esc(doubt.body)}</p>` : ""}
-        ${doubt.attachment_url ? `<a href="${esc(doubt.attachment_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-label text-label-md ${C.primaryText}">${icon("attach_file", "text-[16px]")}${esc(doubt.attachment_name ? fileNameOf(doubt.attachment_name) : fileNameOf(doubt.attachment_url))}</a>` : ""}
+        ${(doubt.attachment_url || doubt.attachment_path) ? `<a data-doubt-file href="${esc(doubt.attachment_url || "#")}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-label text-label-md ${C.primaryText}">${icon("attach_file", "text-[16px]")}${esc(doubt.attachment_name ? fileNameOf(doubt.attachment_name) : fileNameOf(doubt.attachment_url))}</a>` : ""}
       </div>
 
       ${answers.length ? `<div class="rounded-md border ${C.divider} ${C.inset} p-gutter-md flex flex-col gap-gutter-xs">${answerRows(answers)}</div>` : ""}
@@ -226,6 +226,11 @@ async function loadDoubts() {
   if (!list) return;
   const rows = await api.doubts();
   list.innerHTML = (rows || []).length ? rows.map(doubtCard).join("") : emptyDoubts();
+  await Promise.all((rows || []).filter((row) => row.attachment_path).map(async (row) => {
+    const card = list.querySelector(`[data-doubt-id="${CSS.escape(row.id)}"]`);
+    const link = card?.querySelector("[data-doubt-file]");
+    if (link) link.href = await api.privateStorageUrl("campus-notes", row.attachment_path);
+  }));
   list.dataset.live = "true";
 }
 
@@ -337,7 +342,8 @@ const SECTIONS = [
 ];
 
 function resourceCard(resource) {
-  const url = api.storagePublicUrl("campus-uploads", resource.file_path);
+  const bucket = resource.storage_bucket || "campus-uploads";
+  const url = bucket === "campus-uploads" ? api.storagePublicUrl(bucket, resource.file_path) : "#";
   const name = resource.file_path ? fileNameOf(resource.file_path) : resource.file_name;
   return `
     <article data-resource-id="${esc(resource.id)}" class="rounded-lg border ${C.card} p-gutter-lg flex items-center justify-between gap-gutter-md">
@@ -346,7 +352,7 @@ function resourceCard(resource) {
         <h3 class="font-title text-title-md ${C.text} mt-0.5">${esc(resource.title)}</h3>
         <p class="font-body text-body-sm ${C.muted}">${esc(resource.description || `Shared by ${resource.uploader?.full_name || "a student"}`)} · ${esc(timeAgo(resource.created_at))}</p>
       </div>
-      <a href="${esc(url)}" download="${esc(name)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${esc(resource.title)}" class="w-10 h-10 rounded-full ${C.chip} flex items-center justify-center shrink-0 ${C.hover}">
+      <a data-resource-file href="${esc(url)}" download="${esc(name)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${esc(resource.title)}" class="w-10 h-10 rounded-full ${C.chip} flex items-center justify-center shrink-0 ${C.hover}">
         ${icon("download")}
       </a>
     </article>`;
@@ -429,16 +435,20 @@ async function loadResources() {
       "No e-library material yet — upload papers, e-books or references.",
     );
     panel.insertAdjacentHTML("beforeend", html);
+    await Promise.all(items.filter((item) => (item.storage_bucket || "campus-uploads") === "campus-notes").map(async (item) => {
+      const card = panel.querySelector(`[data-resource-id="${CSS.escape(item.id)}"]`);
+      const link = card?.querySelector("[data-resource-file]");
+      if (link) link.href = await api.privateStorageUrl("campus-notes", item.file_path);
+    }));
   }
 }
 
 async function initStudy() {
   let signedIn = false;
   try {
-    const { data: user } = await api.currentUser();
-    signedIn = Boolean(data?.user);
-    if (data?.user) {
-      me = await api.myProfile();
+    me = await api.currentUser();
+    signedIn = Boolean(me);
+    if (signedIn) {
       const identityLabel = document.getElementById("identity-label");
       if (identityLabel) identityLabel.innerHTML = `Posting as <strong>${esc(me.full_name || "you")}</strong>`;
       const identityAvatar = document.getElementById("identity-avatar");

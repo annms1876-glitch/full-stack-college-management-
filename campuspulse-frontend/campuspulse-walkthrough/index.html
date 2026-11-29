@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>CampusPulse — Campus life, in sync</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+      body { background: #f7f6f1; color: #17241e; font-family: "DM Sans", Arial, sans-serif; }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #f7f6f1; }
+      .wash { position: absolute; width: 520px; height: 520px; right: -90px; top: 100px; border-radius: 50%; background: radial-gradient(circle, #e9eddf 0, rgba(233,237,223,0) 70%); }
+      .grid { position: absolute; inset: 0; opacity: .25; background-image: radial-gradient(#b8c0b5 1px, transparent 1px); background-size: 30px 30px; mask-image: linear-gradient(90deg, transparent 35%, #000 100%); }
+      .header { position: absolute; z-index: 10; top: 42px; left: 78px; right: 78px; display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: flex; align-items: center; gap: 12px; font: 800 21px/1 "Manrope", sans-serif; letter-spacing: -.06em; }
+      .brand-name span { color: #587a62; }
+      .mark { width: 38px; height: 38px; }
+      .badge { padding: 10px 15px; border: 1px solid #dfe3d7; border-radius: 99px; background: rgba(255,255,255,.65); color: #617066; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+      .scene { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.06fr; align-items: center; gap: 48px; padding: 105px 82px 70px; opacity: 0; visibility: hidden; }
+      .copy { position: relative; z-index: 2; }
+      .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 20px; color: #5d7764; font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #bfd77c; box-shadow: 0 0 0 5px rgba(191,215,124,.2); }
+      h1 { max-width: 520px; margin: 0; font: 800 68px/.99 "Manrope", sans-serif; letter-spacing: -.075em; }
+      h1 em { color: #54785f; font-style: normal; }
+      .description { max-width: 415px; margin: 24px 0 0; color: #66736a; font-size: 20px; line-height: 1.6; }
+      .visual { position: relative; min-height: 420px; display: grid; place-items: center; }
+      .orbit { position: absolute; width: 400px; height: 400px; border: 1px solid #d6ddcf; border-radius: 50%; }
+      .orbit-inner { width: 325px; height: 325px; border-style: dashed; opacity: .7; }
+      .card { position: relative; z-index: 1; width: 460px; padding: 27px; border: 1px solid rgba(31,56,40,.08); border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(28,47,33,.12); }
+      .card-top { display: flex; align-items: center; justify-content: space-between; color: #707971; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+      .pill { padding: 7px 10px; border-radius: 99px; background: #edf1e7; color: #4f7359; font-size: 10px; letter-spacing: .04em; }
+      .avatar-row { display: flex; align-items: center; margin: 26px 0 20px; }
+      .avatar { display: grid; width: 52px; height: 52px; margin-right: -9px; place-items: center; border: 3px solid white; border-radius: 50%; color: #26362b; font: 700 14px "Manrope", sans-serif; }
+      .avatar-a { background: #e9c8af; }.avatar-b { background: #c9dac0; }.avatar-c { background: #e8d891; }.avatar-d { background: #c6d5df; }
+      .avatar.more { width: 48px; height: 48px; margin-left: 8px; margin-right: 0; background: #f3f4ef; color: #59685d; font-size: 11px; }
+      .card h2 { margin: 0; font: 700 25px/1.2 "Manrope", sans-serif; letter-spacing: -.04em; }
+      .card p { margin: 8px 0 0; color: #66736a; font-size: 19px; line-height: 1.45; }
+      .club-row { display: flex; gap: 9px; margin-top: 23px; }
+      .club-chip { padding: 10px 12px; border-radius: 10px; background: #f5f6f1; color: #526257; font-size: 11px; font-weight: 600; }
+      .event-card { overflow: hidden; padding: 0; }
+      .event-banner { display: flex; align-items: center; justify-content: space-between; padding: 24px 26px; background: #244f3c; color: #f8f7f0; }
+      .event-banner strong { font: 700 18px "Manrope", sans-serif; }
+      .event-banner small { display: block; margin-top: 5px; color: #cbd9c5; font-size: 11px; }
+      .date-block { display: grid; width: 58px; height: 60px; place-content: center; border-radius: 12px; background: #d8e89b; color: #213a2c; text-align: center; }
+      .date-block b { font: 800 22px/1 "Manrope", sans-serif; }.date-block span { margin-top: 3px; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+      .event-body { padding: 25px 27px 28px; }
+      .event-body h2 { margin: 0; font: 700 27px "Manrope", sans-serif; letter-spacing: -.04em; }
+      .event-meta { display: flex; gap: 18px; margin-top: 15px; color: #667368; font-size: 12px; }
+      .event-action { display: inline-block; margin-top: 22px; padding: 11px 16px; border-radius: 9px; background: #e9eddf; color: #2f5540; font-size: 12px; font-weight: 700; }
+      .study-card { padding: 28px; }
+      .question { margin: 22px 0 20px; padding: 19px; border-radius: 13px; background: #f6f5ef; }
+      .question strong { display: block; font: 700 20px/1.3 "Manrope", sans-serif; }
+      .question span { display: block; margin-top: 9px; color: #667369; font-size: 12px; }
+      .answer { display: flex; align-items: flex-start; gap: 12px; padding-top: 17px; border-top: 1px solid #eceee7; }
+      .answer-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #e5eddc; color: #456c50; font-size: 17px; }
+      .answer strong { font-size: 19px; }.answer small { display: block; margin-top: 4px; color: #667369; font-size: 11px; line-height: 1.5; }
+      .outro { grid-template-columns: 1fr; place-items: center; text-align: center; }
+      .outro .copy { max-width: 900px; }
+      .outro h1 { max-width: 900px; font-size: 70px; }
+      .role-row { display: flex; justify-content: center; gap: 14px; margin-top: 34px; }
+      .role { min-width: 150px; padding: 17px 22px; border: 1px solid #e1e6db; border-radius: 13px; background: rgba(255,255,255,.8); color: #546359; font-size: 13px; font-weight: 700; }
+      .role b { display: block; margin-bottom: 6px; color: #294f3b; font: 700 20px "Manrope", sans-serif; }
+      .footnote { position: absolute; right: 82px; bottom: 34px; color: #667168; font-size: 10px; letter-spacing: .12em; }
+      .progress { position: absolute; z-index: 12; right: 0; bottom: 0; left: 0; height: 4px; background: #e5e8df; }
+      .progress-fill { width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; background: #b9d377; }
+    </style>
+  </head>
+  <body>
+    <!-- shortcut: stylized product overview, not a live UI capture; refresh it when product messaging changes. -->
+    <main id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1280" data-height="720">
+      <div class="wash" data-layout-allow-overflow aria-hidden="true"></div><div class="grid" aria-hidden="true"></div>
+      <header class="header">
+        <div class="brand"><svg class="mark" viewBox="0 0 40 40" fill="none" stroke="#54785f" stroke-width="2.2" aria-hidden="true"><path d="M20 4a16 16 0 1 0 16 16"/><path d="M20 11a9 9 0 1 0 9 9"/><circle cx="20" cy="20" r="3" fill="#d8e89b" stroke="none"/></svg><span class="brand-name">Campus<span>Pulse</span></span></div>
+        <div class="badge" data-layout-ignore>CAMPUS LIFE, CONNECTED</div>
+      </header>
+      <section class="scene scene-intro">
+        <div class="copy"><p class="eyebrow" data-layout-ignore><span class="dot"></span> One campus. More together.</p><h1>Your campus,<br><em>in sync.</em></h1><p class="description">Clubs, events and ideas—together in one student-first space.</p></div>
+        <div class="visual"><div class="orbit"></div><div class="orbit orbit-inner"></div><div class="card"><div class="card-top" data-layout-ignore><span>YOUR CAMPUS COMMUNITY</span><span class="pill">CONNECTED</span></div><div class="avatar-row" data-layout-ignore><span class="avatar avatar-a">R</span><span class="avatar avatar-b">A</span><span class="avatar avatar-c">M</span><span class="avatar avatar-d">J</span><span class="avatar more">+24</span></div><h2>Good things happen together.</h2><p>Meet people. Share what matters.</p></div></div>
+      </section>
+      <section class="scene scene-community">
+        <div class="copy"><p class="eyebrow" data-layout-ignore><span class="dot"></span> Find your circle</p><h1>People make<br><em>campus.</em></h1><p class="description">Find clubs. Meet classmates. Start a conversation.</p></div>
+        <div class="visual"><div class="orbit"></div><div class="card"><div class="card-top" data-layout-ignore><span>COMMUNITIES TO EXPLORE</span><span class="pill">FIND YOUR PEOPLE</span></div><div class="avatar-row" data-layout-ignore><span class="avatar avatar-a">R</span><span class="avatar avatar-b">A</span><span class="avatar avatar-c">M</span><span class="avatar avatar-d">J</span><span class="avatar more">+24</span></div><h2>Start with a shared interest.</h2><p>Find a club. Meet people.</p><div class="club-row" data-layout-ignore><span class="club-chip">Design Club</span><span class="club-chip">Campus Reads</span><span class="club-chip">+ Explore</span></div></div></div>
+      </section>
+      <section class="scene scene-events">
+        <div class="copy"><p class="eyebrow" data-layout-ignore><span class="dot"></span> Stay in the loop</p><h1>Your next thing<br>is <em>closer.</em></h1><p class="description">Find what's happening around campus.</p></div>
+        <div class="visual"><div class="orbit"></div><article class="card event-card"><div class="event-banner" data-layout-ignore><div><strong>Campus Creators Night</strong><small>Hosted by the Design Club</small></div><div class="date-block" data-layout-ignore><b>18</b><span>OCT</span></div></div><div class="event-body"><h2>Make something. Meet someone.</h2><div class="event-meta" data-layout-ignore><span>◷ &nbsp; 5:30 PM</span><span>⌖ &nbsp; Student Commons</span></div><span class="event-action" data-layout-ignore>See what's happening&nbsp; ↗</span></div></article></div>
+      </section>
+      <section class="scene scene-study">
+        <div class="copy"><p class="eyebrow" data-layout-ignore><span class="dot"></span> Learn out loud</p><h1>Questions are<br><em>better shared.</em></h1><p class="description">Ask questions. Share answers. Learn together.</p></div>
+        <div class="visual"><div class="orbit"></div><article class="card study-card"><div class="card-top" data-layout-ignore><span>STUDY CIRCLE&nbsp; · &nbsp; BIOLOGY</span><span class="pill">3 HELPFUL ANSWERS</span></div><div class="question"><strong>What’s the easiest way to remember the stages of mitosis?</strong><span data-layout-ignore>Asked by a student in your course · 12 min ago</span></div><div class="answer"><span class="answer-icon">✳</span><div><strong>Try PMAT.</strong><small data-layout-ignore>PMAT helps: Prophase, Metaphase, Anaphase, Telophase.</small></div></div></article></div>
+      </section>
+      <section class="scene outro">
+        <div class="copy"><p class="eyebrow" data-layout-ignore style="justify-content:center"><span class="dot"></span> One campus. Many perspectives.</p><h1>Find your people.<br><em>Find your pulse.</em></h1><p class="description" style="margin:20px auto 0">A campus feels smaller when everyone has a place in it.</p><div class="role-row" data-layout-ignore><div class="role"><b>S</b>Students</div><div class="role"><b>F</b>Faculty</div><div class="role"><b>A</b>Campus teams</div></div></div>
+      </section>
+      <div class="footnote" data-layout-ignore>CAMPUSPULSE&nbsp; / &nbsp;BUILT FOR CAMPUS LIFE</div>
+      <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+    </main>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const timeline = gsap.timeline({ paused: true });
+      const scenes = [".scene-intro", ".scene-community", ".scene-events", ".scene-study", ".outro"];
+      scenes.forEach((selector, index) => {
+        const start = index * 3;
+        timeline.fromTo(selector, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.65, ease: "power3.out" }, start);
+        if (index < scenes.length - 1) timeline.to(selector, { autoAlpha: 0, y: -18, duration: 0.4, ease: "power2.in" }, start + 2.6);
+      });
+      timeline.fromTo(".progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 15, ease: "none" }, 0);
+      window.__timelines.main = timeline;
+    </script>
+  </body>
+</html>

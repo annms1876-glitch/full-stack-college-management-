@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/walkthrough.css">
 </head>
 <body class="landing-page">
   <header class="site-header">
@@ -39,7 +40,8 @@
         <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span>R</span><span>A</span><span>M</span><span>+</span></div><p><strong>Made for campus life</strong><br>From first hello to final year.</p></div>
       </div>
       <div class="hero-art">
-        <div class="hero-photo"><img src="/assets/campuspulse-campus-hero.jpg" alt="Students sharing ideas together on campus" fetchpriority="high"></div>
+        <p id="walkthrough-description" class="visually-hidden">A short illustrated tour of CampusPulse: find campus communities, discover events, share study questions and connect across student, faculty and campus teams.</p>
+        <div class="hero-photo hero-video"><video controls muted autoplay loop playsinline preload="metadata" poster="/assets/campuspulse-walkthrough.jpg" aria-label="15-second CampusPulse feature walkthrough" aria-describedby="walkthrough-description"><source src="/assets/campuspulse-walkthrough.mp4" type="video/mp4">Your browser does not support embedded video.</video></div>
         <div class="photo-caption"><span class="caption-icon">✳</span><span><strong>More campus.</strong><br>Less noise.</span></div>
         <div class="floating-note note-events"><span class="note-icon">◷</span><span><b>What's on?</b><small>Find your next thing</small></span><span class="note-arrow">↗</span></div>
         <div class="floating-note note-community"><span class="community-dots"><i></i><i></i><i></i></span><span><b>People make campus</b><small>Start with a conversation</small></span></div>
@@ -83,6 +85,14 @@
       menuButton.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('is-open', open);
     });
+    const walkthrough = document.querySelector('.hero-video video');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncWalkthroughMotion = () => {
+      if (reducedMotion.matches) walkthrough.pause();
+      else walkthrough.play().catch(() => {});
+    };
+    syncWalkthroughMotion();
+    reducedMotion.addEventListener?.('change', syncWalkthroughMotion);
   </script>
 </body>
 </html>

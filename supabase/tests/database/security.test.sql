@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(58);
+select plan(63);
 
 -- ---------------------------------------------------------------------------
 -- Structural completeness: all application tables and Storage objects are protected.
@@ -84,12 +84,17 @@ grant execute on function tests.login(uuid) to authenticated;
 -- ---------------------------------------------------------------------------
 set local role authenticated;
 select tests.login('11111111-1111-4111-8111-111111111111');
+select lives_ok($$ insert into public.doubts (college_id, author_id, title, attachment_url, attachment_path, attachment_name) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','No attachment',null,null,null) $$, 'doubt without an attachment remains valid');
+select lives_ok($$ insert into public.doubts (college_id, author_id, title, attachment_url, attachment_path, attachment_name) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Legacy URL attachment','https://legacy.example/file.pdf',null,'file.pdf') $$, 'existing URL-backed doubt attachment metadata remains valid');
+select lives_ok($$ insert into public.doubts (college_id, author_id, title, attachment_url, attachment_path, attachment_name) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Private path attachment',null,'11111111-1111-4111-8111-111111111111/notes/123e4567-e89b-12d3-a456-426614174000-file.pdf','file.pdf') $$, 'new private path-backed doubt attachment metadata is valid');
+select throws_ok($$ insert into public.doubts (college_id, author_id, title, attachment_url, attachment_path, attachment_name) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Orphan attachment name',null,null,'file.pdf') $$, '23514', null, 'doubt attachment name cannot be stored without a URL or path');
+select throws_ok($$ insert into public.doubts (college_id, author_id, title, attachment_url, attachment_path, attachment_name) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Ambiguous attachment', 'https://legacy.example/file.pdf','11111111-1111-4111-8111-111111111111/notes/file.pdf','file.pdf') $$, '23514', null, 'doubt cannot reference both public URL and private path');
 select is((select count(*)::integer from public.notices), 2, 'student sees only student-audience and everyone notices in their own college');
 select is((select count(*)::integer from public.courses), 2, 'student sees own-college courses and nothing from another college');
 select is((select count(*)::integer from public.course_enrollments), 1, 'student sees only their own enrolment rows');
 select is((select count(*)::integer from public.profiles), 5, 'student sees only same-college profiles');
 select is((select count(*)::integer from public.colleges), 0, 'colleges directory is not readable by browser clients');
-select is((select count(*)::integer from public.assignments), 3, 'student sees assignments for their own college');
+select is((select count(*)::integer from public.assignments), 2, 'student sees assignments for actively enrolled courses only');
 select is((select count(*)::integer from public.assignment_submissions), 1, 'student sees only their own submission');
 select throws_ok($$ insert into public.notices (college_id, author_id, title, body) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Blocked notice','body') $$, '42501', null, 'student cannot publish a notice');
 select throws_ok($$ insert into public.courses (college_id, faculty_id, code, title, term) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','HACK1','Hacked','Odd 2026-27') $$, '42501', null, 'student cannot create a course');

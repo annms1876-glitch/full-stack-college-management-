@@ -47,6 +47,15 @@ for (const [label, source, role] of [['faculty', facultyAuth, 'faculty'], ['admi
   });
 }
 
+test('faculty auth retries failed initialization on a later sign-in submit', () => {
+  assert.match(facultyAuth, /function initializeClient\(\)/);
+  assert.match(facultyAuth, /initialized = await clientPromise/);
+  assert.match(facultyAuth, /clientPromise = initializeClient\(\)/);
+  assert.match(facultyAuth, /throw error\n\s*\}/);
+  assert.match(facultyAuth, /data\?\.role !== expectedRole/);
+  assert.match(facultyAuth, /if \(sessionStorage\.getItem\(DEMO_KEY\) === '1'\) \{ enterDemo\(\); return \}/);
+});
+
 test('both Vite runtime config endpoints expose only Clerk and Supabase publishable values', () => {
   for (const source of [facultyVite, adminVite]) {
     assert.match(source, /CLERK_PUBLISHABLE_KEY/);
