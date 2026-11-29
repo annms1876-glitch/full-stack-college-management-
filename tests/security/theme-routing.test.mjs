@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-const [home, studentTheme, studentBuilder, studentServer, studentApp, routeManifest, rootConfig, facultyTheme, facultyMain, facultyCss, adminTheme, adminApp, adminCss] = await Promise.all([
+const [home, studentTheme, studentBuilder, studentServer, studentApp, routeManifest, rootConfig, facultyTheme, facultyMain, facultyCss, adminTheme, adminApp, adminCss, loginHtml] = await Promise.all([
   read('../../campuspulse-frontend/public/home.html'),
   read('../../campuspulse-frontend/public/theme-toggle.js'),
   read('../../campuspulse-frontend/scripts/build-vercel.mjs'),
@@ -17,6 +17,7 @@ const [home, studentTheme, studentBuilder, studentServer, studentApp, routeManif
   read('../../campuspulse-admin-dashboard/src/theme.js'),
   read('../../campuspulse-admin-dashboard/src/app.js'),
   read('../../campuspulse-admin-dashboard/src/styles.css'),
+  read('../../campuspulse-frontend/public/screens/light/login.html'),
 ]);
 
 test('homepage portal cards point to same-origin sign-in paths', () => {
@@ -43,6 +44,16 @@ test('student theme runtime is included in production and local HTML pages', () 
   assert.match(studentTheme, /prefers-reduced-motion/);
   assert.match(studentTheme, /campuspulse-theme-reveal/);
   assert.match(studentTheme, /\['\/login', '\/dark\/login'\]/);
+});
+
+
+test('dark Student login route serves the real login form rather than an informational placeholder', () => {
+  assert.match(rootConfig, /\{\s*"source": "\/dark\/login", "destination": "\/screens\/light\/login\.html"\s*\}/);
+  assert.match(studentServer, /"\/dark\/login": "\/screens\/light\/login\.html"/);
+  assert.match(loginHtml, /id="login-form"/);
+  assert.match(loginHtml, /id="panel-signup"/);
+  assert.match(loginHtml, /id="auth-message"/);
+  assert.match(loginHtml, /src="\/login-app\.js"/);
 });
 
 test('faculty and admin expose pre-authenticated and dashboard theme controls with saved radial themes', () => {

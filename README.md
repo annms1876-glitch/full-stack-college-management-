@@ -4,6 +4,15 @@
 
 ![CampusPulse Student home](docs/screenshots/student-home.png)
 
+## Live preview
+
+- [Student portal](https://campuspulse-student.vercel.app/)
+- [Faculty portal](https://campuspulse-faculty.vercel.app/)
+- [Admin portal](https://campuspulse-admin.vercel.app/)
+- [Faculty sample view](https://campuspulse-student.vercel.app/faculty/?demo=1) · [Admin sample view](https://campuspulse-student.vercel.app/admin/?demo=1)
+
+The public pages are reachable. The Faculty and Admin sample views are for visual review only; they do not sign in or read/write live database records. Live sign-in and data workflows still require the Clerk/Supabase configuration described below.
+
 ## Hackathon demo
 
 [Watch the product walkthrough](campuspulse-frontend/public/assets/campuspulse-walkthrough.mp4) · [Follow the local demo guide](docs/demo-walkthrough.md) · [Review the verified fixes](docs/fix-report.md)
