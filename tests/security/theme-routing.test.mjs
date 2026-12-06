@@ -69,3 +69,18 @@ test('faculty and admin expose pre-authenticated and dashboard theme controls wi
   assert.match(facultyCss, /@keyframes campuspulse-radial-reveal/);
   assert.match(adminCss, /@keyframes campuspulse-radial-reveal/);
 });
+
+test('public theme toggle is in the top navigation with translucent radial reveal in both directions', () => {
+  assert.match(home, /<header class="site-header">/);
+  assert.match(studentTheme, /document\.querySelector\('\.site-header'\)/);
+  assert.match(studentTheme, /header\.append\(button\)/);
+  assert.match(studentTheme, /startViewTransition/);
+  assert.match(studentTheme, /data-theme-transition="to-dark"[\s\S]*::view-transition-new\(root\)/);
+  assert.match(studentTheme, /data-theme-transition="to-light"[\s\S]*::view-transition-old\(root\)/);
+  assert.match(studentTheme, /data-theme-transition="to-dark"\]::view-transition-new\(root\)\{[^}]*opacity:\.78/);
+  assert.match(studentTheme, /data-theme-transition="to-light"\]::view-transition-old\(root\)\{[^}]*opacity:\.76/);
+  assert.match(studentTheme, /@keyframes campuspulse-theme-expand/);
+  assert.match(studentTheme, /@keyframes campuspulse-theme-contract/);
+  assert.match(studentTheme, /clip-path:circle/);
+  assert.match(studentTheme, /prefers-reduced-motion/);
+});
