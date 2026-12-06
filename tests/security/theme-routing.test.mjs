@@ -72,8 +72,12 @@ test('faculty and admin expose pre-authenticated and dashboard theme controls wi
 
 test('public theme toggle is in the top navigation with translucent radial reveal in both directions', () => {
   assert.match(home, /<header class="site-header">/);
-  assert.match(studentTheme, /document\.querySelector\('\.site-header'\)/);
-  assert.match(studentTheme, /header\.append\(button\)/);
+  assert.match(home, /<div class="header-actions">/);
+  assert.match(studentTheme, /document\.querySelector\('\.header-actions'\)/);
+  assert.match(studentTheme, /headerActions\.append\(button\)/);
+  assert.match(studentTheme, /\.site-header>\.campuspulse-theme-toggle/);
+  assert.match(studentTheme, /function transitionPoint\(button\)[\s\S]*?const x = rect\.left \+ rect\.width \/ 2;[\s\S]*?const y = rect\.top \+ rect\.height \/ 2;/);
+  assert.doesNotMatch(studentTheme, /event\?\.client[XY]/);
   assert.match(studentTheme, /startViewTransition/);
   assert.match(studentTheme, /data-theme-transition="to-dark"[\s\S]*::view-transition-new\(root\)/);
   assert.match(studentTheme, /data-theme-transition="to-light"[\s\S]*::view-transition-old\(root\)/);

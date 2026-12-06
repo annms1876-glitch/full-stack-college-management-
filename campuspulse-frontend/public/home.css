@@ -227,3 +227,133 @@ html.dark .role-note strong { color: #f4f6ef; }
   html { scroll-behavior: auto; }
   .landing-page .button { transition: none; }
 }
+
+
+/* Landing-only light palette and compact portal-style navigation */
+html:not(.dark) body.landing-page {
+  --ink: #17241e;
+  --muted: #556359;
+  --paper: #fff;
+  --white: #fff;
+  --line: #e4e9e5;
+  --color-text-primary: #17241e;
+  --color-text-muted: #556359;
+  --color-surface: #fff;
+  --color-border: #e4e9e5;
+  --color-action: #345f47;
+  --color-action-on: #fff;
+  --surface-hero: #fff;
+  --text-hero: #17241e;
+  --accent-hero: #345f47;
+  --elevation-card: 0 20px 48px rgba(14, 28, 19, .12);
+  background: #fff;
+  color: #17241e;
+}
+
+body.landing-page .site-header {
+  height: 76px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(18px, 2.4vw, 36px);
+  z-index: 30;
+  background: rgba(255, 255, 255, .48);
+  border-bottom-color: rgba(23, 36, 30, .08);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+html.dark body.landing-page .site-header {
+  background: rgba(23, 36, 30, .56);
+  border-bottom-color: rgba(244, 246, 239, .12);
+}
+body.landing-page .brand { justify-self: start; white-space: nowrap; }
+body.landing-page .main-nav {
+  justify-self: end;
+  flex-wrap: nowrap;
+  gap: clamp(16px, 2vw, 28px);
+}
+html:not(.dark) body.landing-page .main-nav { color: #46524a; }
+html.dark body.landing-page .main-nav { color: #d4ddd5; }
+body.landing-page .main-nav .nav-login {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+body.landing-page .header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+body.landing-page .menu-toggle { display: none; }
+html:not(.dark) body.landing-page .hero-intro,
+html:not(.dark) body.landing-page .hero-proof p { color: #556359; }
+html:not(.dark) body.landing-page .hero-proof strong { color: #17241e; }
+html:not(.dark) body.landing-page .hero-index { color: #68746d; }
+html:not(.dark) body.landing-page .hero .button-dark {
+  background: #d8f078;
+  color: #17241e;
+}
+html:not(.dark) body.landing-page .hero .avatar-stack span { border-color: #fff; }
+html:not(.dark) body.landing-page .hero-art .art-orbit { border-color: rgba(52, 95, 71, .2); }
+html:not(.dark) body.landing-page .role-card {
+  background: #fff;
+  border: 1px solid #e4e9e5;
+  box-shadow: 0 12px 32px rgba(23, 36, 30, .04);
+}
+html:not(.dark) body.landing-page .role-student { border-top: 3px solid #345f47; }
+html:not(.dark) body.landing-page .role-faculty { border-top: 3px solid #a06d4b; }
+html:not(.dark) body.landing-page .role-admin { border-top: 3px solid #68746d; }
+html:not(.dark) body.landing-page .role-note {
+  border-color: #e4e9e5;
+  background: #fff;
+  color: #556359;
+}
+
+@media (max-width: 760px) {
+  body.landing-page .site-header {
+    height: 68px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 0 20px;
+  }
+  body.landing-page .header-actions { gap: 8px; }
+  body.landing-page .menu-toggle {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 15px;
+    border-color: rgba(23, 36, 30, .16);
+    background: rgba(255, 255, 255, .42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 12px;
+  }
+  html.dark body.landing-page .menu-toggle {
+    border-color: rgba(244, 246, 239, .2);
+    background: rgba(32, 49, 40, .68);
+  }
+  body.landing-page .main-nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 1px);
+    z-index: 5;
+    padding: 18px 20px 22px;
+    background: rgba(255, 255, 255, .94);
+    border-bottom-color: rgba(23, 36, 30, .1);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  body.landing-page .main-nav.is-open { display: flex; }
+  body.landing-page .main-nav .nav-login { text-align: center; }
+  html.dark body.landing-page .main-nav {
+    background: rgba(23, 36, 30, .94);
+    border-bottom-color: rgba(244, 246, 239, .12);
+  }
+}

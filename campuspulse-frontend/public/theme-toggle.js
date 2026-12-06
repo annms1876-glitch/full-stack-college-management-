@@ -12,6 +12,11 @@ function readTheme() {
 function writeTheme(theme) {
   try { localStorage.setItem(STORAGE_KEY, theme); } catch {}
 }
+function updateBrowserThemeColor(theme) {
+  if (!document.body?.classList.contains('landing-page')) return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === 'dark' ? '#17241e' : '#ffffff';
+}
 function routePair(pathname) {
   if (DARK_ROUTES.has(pathname)) return { light: pathname, dark: DARK_ROUTES.get(pathname) };
   if (DARK_MODE_ROUTES.has(pathname)) return { light: DARK_MODE_ROUTES.get(pathname), dark: pathname };
@@ -28,10 +33,10 @@ function addThemeStyles() {
   style.textContent = `
     .campuspulse-theme-toggle{position:fixed;right:20px;bottom:20px;z-index:10000;width:46px;height:46px;border:1px solid rgba(23,36,30,.18);border-radius:50%;display:grid;place-items:center;background:#17241e;color:#fffefa;box-shadow:0 8px 24px rgba(0,0,0,.18);font:600 20px/1 'DM Sans',sans-serif;cursor:pointer;transition:transform .22s cubic-bezier(.2,.72,.18,1),background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
     .campuspulse-theme-toggle:hover{transform:translateY(-2px) rotate(-6deg)}
-    .site-header>.campuspulse-theme-toggle{position:relative;right:auto;bottom:auto;z-index:6;flex:0 0 42px;width:42px;height:42px;border-color:rgba(23,36,30,.16);background:rgba(255,254,250,.66);color:#17241e;box-shadow:0 6px 20px rgba(23,36,30,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-    .site-header>.campuspulse-theme-toggle:hover{transform:translateY(-1px) rotate(-7deg);box-shadow:0 9px 22px rgba(23,36,30,.13)}
+    .header-actions>.campuspulse-theme-toggle{position:relative;right:auto;bottom:auto;z-index:6;flex:0 0 42px;width:42px;height:42px;border-color:rgba(23,36,30,.16);background:rgba(255,254,250,.66);color:#17241e;box-shadow:0 6px 20px rgba(23,36,30,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    .header-actions>.campuspulse-theme-toggle:hover{transform:translateY(-1px) rotate(-7deg);box-shadow:0 9px 22px rgba(23,36,30,.13)}
     html.dark .campuspulse-theme-toggle{background:#d8f078;color:#17241e;border-color:#d8f078}
-    html.dark .site-header>.campuspulse-theme-toggle{background:rgba(32,49,40,.68);color:#d8f078;border-color:rgba(216,240,120,.34);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+    html.dark .header-actions>.campuspulse-theme-toggle{background:rgba(32,49,40,.68);color:#d8f078;border-color:rgba(216,240,120,.34);box-shadow:0 6px 20px rgba(0,0,0,.2)}
     .campuspulse-theme-reveal{position:fixed;z-index:20000;width:24px;height:24px;left:0;top:0;border-radius:50%;pointer-events:none;transform:scale(0);transform-origin:center;opacity:.9;background:rgba(23,36,30,.18);animation:campuspulse-radial-reveal .78s cubic-bezier(.2,.72,.18,1) forwards}
     .campuspulse-theme-reveal[data-direction="in"]{animation-direction:reverse;background:rgba(247,246,241,.2)}
     @keyframes campuspulse-radial-reveal{to{transform:scale(var(--reveal-scale));opacity:.9}}
@@ -42,6 +47,12 @@ function addThemeStyles() {
     html[data-theme-transition="to-light"]::view-transition-old(root){animation:campuspulse-theme-contract .82s cubic-bezier(.2,.72,.18,1) both;opacity:.76}
     @keyframes campuspulse-theme-expand{from{clip-path:circle(0 at var(--theme-x) var(--theme-y));opacity:.62}to{clip-path:circle(var(--theme-radius) at var(--theme-x) var(--theme-y));opacity:.88}}
     @keyframes campuspulse-theme-contract{from{clip-path:circle(var(--theme-radius) at var(--theme-x) var(--theme-y));opacity:.76}to{clip-path:circle(0 at var(--theme-x) var(--theme-y));opacity:.9}}
+    .header-actions>.campuspulse-theme-toggle:focus-visible{outline:3px solid #345f47;outline-offset:4px}
+    html.dark .header-actions>.campuspulse-theme-toggle:focus-visible{outline-color:#d8f078}
+    @media(max-width:700px){.header-actions>.campuspulse-theme-toggle{flex-basis:40px;width:40px;height:40px}}
+    .site-header>.campuspulse-theme-toggle{position:relative;right:auto;bottom:auto;z-index:6;flex:0 0 42px;width:42px;height:42px;border-color:rgba(23,36,30,.16);background:rgba(255,254,250,.66);color:#17241e;box-shadow:0 6px 20px rgba(23,36,30,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    .site-header>.campuspulse-theme-toggle:hover{transform:translateY(-1px) rotate(-7deg);box-shadow:0 9px 22px rgba(23,36,30,.13)}
+    html.dark .site-header>.campuspulse-theme-toggle{background:rgba(32,49,40,.68);color:#d8f078;border-color:rgba(216,240,120,.34);box-shadow:0 6px 20px rgba(0,0,0,.2)}
     .site-header>.campuspulse-theme-toggle:focus-visible{outline:3px solid #345f47;outline-offset:4px}
     html.dark .site-header>.campuspulse-theme-toggle:focus-visible{outline-color:#d8f078}
     @media(max-width:700px){.site-header>.campuspulse-theme-toggle{flex-basis:40px;width:40px;height:40px}}
@@ -58,12 +69,13 @@ function updateToggle(button, theme) {
 function applyTheme(theme) {
   writeTheme(theme);
   document.documentElement.classList.toggle('dark', theme === 'dark');
+  updateBrowserThemeColor(theme);
   document.querySelectorAll('.campuspulse-theme-toggle').forEach(control => updateToggle(control, theme));
 }
-function transitionPoint(event, button) {
+function transitionPoint(button) {
   const rect = button.getBoundingClientRect();
-  const x = Number.isFinite(event?.clientX) && event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
-  const y = Number.isFinite(event?.clientY) && event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
   const farthestX = Math.max(x, window.innerWidth - x);
   const farthestY = Math.max(y, window.innerHeight - y);
   return { x, y, radius: Math.ceil(Math.hypot(farthestX, farthestY)) };
@@ -77,7 +89,7 @@ function clearTransition(root) {
 function addReveal(event, theme, onComplete, button) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (reduced || !document.body) { onComplete(); return; }
-  const { x, y, radius } = transitionPoint(event, button);
+  const { x, y, radius } = transitionPoint(button);
   const originRadius = 12;
   const reveal = document.createElement('span');
   reveal.className = 'campuspulse-theme-reveal';
@@ -95,7 +107,7 @@ function transitionTheme(event, button, theme, onComplete) {
   if (reduced) { onComplete(); return; }
 
   if (typeof document.startViewTransition === 'function' && !routePair(location.pathname)) {
-    const { x, y, radius } = transitionPoint(event, button);
+    const { x, y, radius } = transitionPoint(button);
     root.dataset.themeTransition = theme === 'dark' ? 'to-dark' : 'to-light';
     root.style.setProperty('--theme-x', `${x}px`);
     root.style.setProperty('--theme-y', `${y}px`);
@@ -117,8 +129,10 @@ function mountControl() {
     button.type = 'button';
     button.className = 'campuspulse-theme-toggle';
     button.dataset.campuspulseThemeToggle = '';
+    const headerActions = document.querySelector('.header-actions');
     const header = document.querySelector('.site-header');
-    if (header) header.append(button);
+    if (headerActions) headerActions.append(button);
+    else if (header) header.append(button);
     else document.body.append(button);
   }
   updateToggle(button, readTheme());
@@ -131,6 +145,7 @@ if (pair && ((initialTheme === 'dark' && location.pathname === pair.light) || (i
   location.replace(initialTheme === 'dark' ? pair.dark : pair.light);
 } else {
   document.documentElement.classList.toggle('dark', initialTheme === 'dark');
+  updateBrowserThemeColor(initialTheme);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountControl, { once: true });

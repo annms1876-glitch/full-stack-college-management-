@@ -2,7 +2,7 @@
 
 **One campus. Three connected perspectives.** CampusPulse is a shared-origin college-management prototype for Students, Faculty, and Admin: student community and study tools alongside staff coursework and campus-management workflows.
 
-![CampusPulse Student home](docs/screenshots/student-home.png)
+![CampusPulse Student landing page in light mode](docs/screenshots/landing-page-light-desktop.png)
 
 ## Live preview
 
@@ -55,7 +55,13 @@ A menu item or database table does not mean the corresponding workflow is comple
 
 ## Screenshots
 
-These screenshots show the interface served by the combined local preview. The Faculty and Admin captures use the app’s explicitly labelled anonymous sample view; they demonstrate layout only and do not authenticate, read Supabase, or save changes.
+The Student landing page uses a white light-mode canvas and a translucent, compact navigation bar. The theme control sits with the mobile menu on small screens; its radial transition starts at the center of the control, expanding into dark mode and contracting into the button when returning to light mode. The desktop light-mode capture is shown above; companion captures show the dark palette and mobile layout.
+
+![CampusPulse Student landing page in dark mode](docs/screenshots/landing-page-dark-desktop.png)
+
+![CampusPulse Student landing page on mobile](docs/screenshots/landing-page-light-mobile.png)
+
+The Faculty and Admin captures use the app’s explicitly labelled anonymous sample view; they demonstrate layout only and do not authenticate, read Supabase, or save changes.
 
 ![Faculty portal sample view](docs/screenshots/faculty-portal.png)
 

@@ -60,5 +60,27 @@ test('landing page uses an ordered three-step tour and accessible shared design 
     return (values[0] + 0.05) / (values[1] + 0.05);
   };
 
-  assert.ok(contrast('#556359', '#f7f6f1') >= 4.5, 'muted body text must meet WCAG AA for normal text');
+  assert.ok(contrast('#556359', '#ffffff') >= 4.5, 'muted body text must meet WCAG AA on the white light theme');
+});
+
+test('light landing theme is white and nav controls share a transparent header action row', async () => {
+  const [home, styles, themeToggle] = await Promise.all([
+    read('campuspulse-frontend/public/home.html'),
+    read('campuspulse-frontend/public/home.css'),
+    read('campuspulse-frontend/public/theme-toggle.js'),
+  ]);
+
+  assert.match(home, /<div class="header-actions">/);
+  assert.match(home, /<meta name="theme-color" content="#ffffff">/);
+  assert.match(styles, /html:not\(\.dark\) body\.landing-page/);
+  assert.match(styles, /--paper:\s*#fff/i);
+  assert.match(styles, /--surface-hero:\s*#fff/i);
+  assert.match(styles, /background:\s*rgba\(255,\s*255,\s*255,\s*\.48\)/i);
+  assert.match(styles, /@media \(max-width: 760px\)/);
+  assert.match(styles, /body\.landing-page \.main-nav\s*\{\s*display:\s*none;\s*position:\s*absolute;/);
+  assert.match(styles, /body\.landing-page \.main-nav\.is-open\s*\{\s*display:\s*flex;/);
+  assert.match(themeToggle, /document\.querySelector\('\.header-actions'\)/);
+  assert.match(themeToggle, /function updateBrowserThemeColor\(theme\)/);
+  assert.match(themeToggle, /updateBrowserThemeColor\(theme\)/);
+  assert.match(themeToggle, /updateBrowserThemeColor\(initialTheme\)/);
 });
