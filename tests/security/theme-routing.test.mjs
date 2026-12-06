@@ -21,9 +21,9 @@ const [home, studentTheme, studentBuilder, studentServer, studentApp, routeManif
 ]);
 
 test('homepage portal cards point to same-origin sign-in paths', () => {
-  assert.match(home, /href="\/login" aria-label="Log in as a student"/);
-  assert.match(home, /href="\/faculty\/" aria-label="Open the Faculty sign-in portal"/);
-  assert.match(home, /href="\/admin\/" aria-label="Open the Admin sign-in portal"/);
+  assert.match(home, /href="\/login" aria-label="Create a student account or sign in"/);
+  assert.match(home, /href="\/faculty\/" aria-label="Faculty sign in with an administrator-approved account"/);
+  assert.match(home, /href="\/admin\/" aria-label="Admin sign in with an administrator-approved account"/);
   assert.doesNotMatch(home, /campuspulse-(?:faculty|admin)\.vercel\.app|facultyPortalUrl|adminPortalUrl/);
 });
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f1">
+  <meta name="theme-color" content="#17241e">
   <meta name="description" content="CampusPulse brings campus conversations, clubs, events and learning into one student-first space.">
   <title>CampusPulse — Find your people. Find your pulse.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/walkthrough.css">
 </head>
 <body class="landing-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/" aria-label="CampusPulse home">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4a16 16 0 1 0 16 16"/><path d="M20 11a9 9 0 1 0 9 9"/><circle cx="20" cy="20" r="3"/></svg></span>
@@ -27,10 +28,10 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse-dot"></span> Your campus, in sync</p>
+        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Your campus, in sync</p>
         <h1 id="hero-title">Find your people.<br><em>Find your pulse.</em></h1>
         <p class="hero-intro">A better kind of campus network—where the conversations, clubs, events and ideas that make college yours all find a place.</p>
         <div class="hero-actions">
@@ -42,57 +43,69 @@
       <div class="hero-art">
         <p id="walkthrough-description" class="visually-hidden">A short illustrated tour of CampusPulse: find campus communities, discover events, share study questions and connect across student, faculty and campus teams.</p>
         <div class="hero-photo hero-video"><video controls muted autoplay loop playsinline preload="metadata" poster="/assets/campuspulse-walkthrough.jpg" aria-label="15-second CampusPulse feature walkthrough" aria-describedby="walkthrough-description"><source src="/assets/campuspulse-walkthrough.mp4" type="video/mp4">Your browser does not support embedded video.</video></div>
-        <div class="photo-caption"><span class="caption-icon">✳</span><span><strong>More campus.</strong><br>Less noise.</span></div>
-        <div class="floating-note note-events"><span class="note-icon">◷</span><span><b>What's on?</b><small>Find your next thing</small></span><span class="note-arrow">↗</span></div>
-        <div class="floating-note note-community"><span class="community-dots"><i></i><i></i><i></i></span><span><b>People make campus</b><small>Start with a conversation</small></span></div>
+        <div class="photo-caption"><span class="caption-icon" aria-hidden="true">✳</span><span><strong>More campus.</strong><br>Less noise.</span></div>
+        <div class="floating-note note-events"><span class="note-icon" aria-hidden="true">◷</span><span><b>What's on?</b><small>Find your next thing</small></span><span class="note-arrow" aria-hidden="true">↗</span></div>
+        <div class="floating-note note-community"><span class="community-dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b>People make campus</b><small>Start with a conversation</small></span></div>
         <span class="art-orbit orbit-one" aria-hidden="true"></span><span class="art-orbit orbit-two" aria-hidden="true"></span>
       </div>
       <span class="hero-index" aria-hidden="true">01 — CAMPUS LIFE, CONNECTED</span>
     </section>
 
-    <section class="intro-band" id="why-campus-pulse">
+    <section class="intro-band" id="why-campus-pulse" aria-labelledby="intro-title">
       <p class="eyebrow">A little more together</p>
-      <div class="intro-grid"><h2>Campus isn't just<br><em>where you study.</em></h2><p>It's the people you meet, the things you try, the questions you ask and the memories you keep. CampusPulse brings it all closer—without making it feel like another noisy feed.</p></div>
-      <div class="feature-strip">
-        <article class="feature-item"><span class="feature-number">01</span><div><h3>Find your circle</h3><p>Discover clubs, classmates and the communities that feel like you.</p></div><span class="feature-glyph">◎</span></article>
-        <article class="feature-item"><span class="feature-number">02</span><div><h3>Stay in the loop</h3><p>See campus events, announcements and opportunities in one place.</p></div><span class="feature-glyph">↗</span></article>
-        <article class="feature-item"><span class="feature-number">03</span><div><h3>Learn out loud</h3><p>Share ideas, ask questions and help each other move forward.</p></div><span class="feature-glyph">✳</span></article>
-      </div>
+      <div class="intro-grid"><h2 id="intro-title">Campus isn't just<br><em>where you study.</em></h2><p>It's the people you meet, the things you try, the questions you ask and the memories you keep. CampusPulse brings it all closer—without making it feel like another noisy feed.</p></div>
+      <ol class="feature-strip" aria-label="Three ways CampusPulse brings campus life together">
+        <li class="feature-item"><span class="feature-number" aria-hidden="true">01</span><div><h3>Find your circle</h3><p>Discover clubs, classmates and the communities that feel like you.</p></div><span class="feature-glyph" aria-hidden="true">◎</span></li>
+        <li class="feature-item"><span class="feature-number" aria-hidden="true">02</span><div><h3>Stay in the loop</h3><p>See campus events, announcements and opportunities in one place.</p></div><span class="feature-glyph" aria-hidden="true">↗</span></li>
+        <li class="feature-item"><span class="feature-number" aria-hidden="true">03</span><div><h3>Learn out loud</h3><p>Share ideas, ask questions and help each other move forward.</p></div><span class="feature-glyph" aria-hidden="true">✳</span></li>
+      </ol>
     </section>
 
-    <section class="role-section" id="for-everyone">
-      <div class="role-heading"><div><p class="eyebrow">One campus. Many perspectives.</p><h2>Room for <em>everyone.</em></h2></div><a class="text-link" href="/login">Sign in to continue <span aria-hidden="true">→</span></a></div>
+    <section class="role-section" id="for-everyone" aria-labelledby="roles-title">
+      <div class="role-heading"><div><p class="eyebrow">One campus. Many perspectives.</p><h2 id="roles-title">Room for <em>everyone.</em></h2></div><a class="text-link" href="/login">Sign in to continue <span aria-hidden="true">→</span></a></div>
       <div class="role-cards">
-        <article class="role-card role-student"><div class="role-card-top"><span class="role-icon">S</span><span class="role-index">01 / STUDENT</span></div><h3>Your campus<br>starts here.</h3><p>Find your people, follow what matters and make the most of every semester.</p><a href="/login" aria-label="Log in as a student">Student sign in <span aria-hidden="true">↗</span></a></article>
-        <article class="role-card role-faculty"><div class="role-card-top"><span class="role-icon">F</span><span class="role-index">02 / FACULTY</span></div><h3>Bring learning<br>closer together.</h3><p>A shared campus space for the people who teach, mentor and support.</p><a href="/faculty/" aria-label="Open the Faculty sign-in portal">Faculty sign in <span aria-hidden="true">↗</span></a></article>
-        <article class="role-card role-admin"><div class="role-card-top"><span class="role-icon">A</span><span class="role-index">03 / ADMIN</span></div><h3>See the bigger<br>campus picture.</h3><p>Keep campus life organized and help your community stay connected.</p><a href="/admin/" aria-label="Open the Admin sign-in portal">Admin sign in <span aria-hidden="true">↗</span></a></article>
+        <article class="role-card role-student"><div class="role-card-top"><span class="role-icon" aria-hidden="true">S</span><span class="role-index">01 / STUDENT</span></div><h3>Student account</h3><p>Join clubs, find classmates and get more from every semester. New public accounts start here.</p><a href="/login" aria-label="Create a student account or sign in">Create a student account <span aria-hidden="true">↗</span></a></article>
+        <article class="role-card role-faculty"><div class="role-card-top"><span class="role-icon" aria-hidden="true">F</span><span class="role-index">02 / FACULTY</span></div><h3>Faculty access</h3><p>Sign in with the faculty account your campus administrator has approved for you.</p><a href="/faculty/" aria-label="Faculty sign in with an administrator-approved account">Faculty sign in <span aria-hidden="true">↗</span></a></article>
+        <article class="role-card role-admin"><div class="role-card-top"><span class="role-icon" aria-hidden="true">A</span><span class="role-index">03 / ADMIN</span></div><h3>Admin access</h3><p>Use the administrator account provisioned by your trusted campus team.</p><a href="/admin/" aria-label="Admin sign in with an administrator-approved account">Admin sign in <span aria-hidden="true">↗</span></a></article>
       </div>
-      <p class="role-note">Your access comes from your account—not a role picker. New public sign-ups are student accounts; faculty and admin access is granted by a trusted administrator.</p>
+      <p class="role-note"><strong>Access follows your account—not a role picker.</strong> New public sign-ups are student accounts; faculty and admin access is granted by a trusted administrator.</p>
     </section>
 
-    <section class="closing-cta">
-      <div><p class="eyebrow">The good stuff happens together</p><h2>Make campus<br><em>feel a little smaller.</em></h2></div>
+    <section class="closing-cta" aria-labelledby="closing-title">
+      <div><p class="eyebrow">The good stuff happens together</p><h2 id="closing-title">Make campus<br><em>feel a little smaller.</em></h2></div>
       <a class="button button-light" href="/login">Step into CampusPulse <span aria-hidden="true">↗</span></a>
       <span class="closing-mark" aria-hidden="true">C</span>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4a16 16 0 1 0 16 16"/><path d="M20 11a9 9 0 1 0 9 9"/><circle cx="20" cy="20" r="3"/></svg></span><span>Campus<span>Pulse</span></span></a><p>Built for the moments that make campus yours.</p><a href="/login">Log in <span aria-hidden="true">↗</span></a></footer>
+  <footer class="site-footer"><a class="brand footer-brand" href="/" aria-label="CampusPulse home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4a16 16 0 1 0 16 16"/><path d="M20 11a9 9 0 1 0 9 9"/><circle cx="20" cy="20" r="3"/></svg></span><span>Campus<span>Pulse</span></span></a><p>Built for the moments that make campus yours.</p><a href="/login">Log in <span aria-hidden="true">↗</span></a></footer>
   <script>
     const menuButton = document.querySelector('.menu-toggle');
     const nav = document.querySelector('.main-nav');
-    menuButton?.addEventListener('click', () => {
-      const open = menuButton.getAttribute('aria-expanded') !== 'true';
-      menuButton.setAttribute('aria-expanded', String(open));
-      nav.classList.toggle('is-open', open);
+    const setMenuOpen = (open) => {
+      menuButton?.setAttribute('aria-expanded', String(open));
+      nav?.classList.toggle('is-open', open);
+    };
+    menuButton?.addEventListener('click', () => setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true'));
+    nav?.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setMenuOpen(false);
     });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        menuButton.focus();
+      }
+    });
+
     const walkthrough = document.querySelector('.hero-video video');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncWalkthroughMotion = () => {
-      if (reducedMotion.matches) walkthrough.pause();
+      if (reducedMotion.matches || navigator.connection?.saveData || document.hidden) walkthrough.pause();
       else walkthrough.play().catch(() => {});
     };
     syncWalkthroughMotion();
     reducedMotion.addEventListener?.('change', syncWalkthroughMotion);
+    navigator.connection?.addEventListener?.('change', syncWalkthroughMotion);
+    document.addEventListener('visibilitychange', syncWalkthroughMotion);
   </script>
 </body>
 </html>

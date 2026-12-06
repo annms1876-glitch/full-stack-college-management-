@@ -24,3 +24,41 @@ test('homepage walkthrough is accessible, responsive, and backed by an editable 
   assert.match(composition, /data-duration="15"/);
   assert.match(composition, /window\.__timelines\.main = timeline/);
 });
+
+test('landing page keeps account-driven access clear and provides a keyboard skip path', async () => {
+  const home = await read('campuspulse-frontend/public/home.html');
+
+  assert.match(home, /<a class="skip-link" href="#main-content">Skip to content<\/a>/);
+  assert.match(home, /<main id="main-content" tabindex="-1">/);
+  assert.match(home, /Access follows your account—not a role picker\./);
+  assert.match(home, /Create a student account/);
+  assert.match(home, /Faculty sign in with an administrator-approved account/);
+  assert.match(home, /Admin sign in with an administrator-approved account/);
+  assert.match(home, /addEventListener\('keydown'/);
+});
+
+test('landing page uses an ordered three-step tour and accessible shared design tokens', async () => {
+  const [home, styles] = await Promise.all([
+    read('campuspulse-frontend/public/home.html'),
+    read('campuspulse-frontend/public/home.css'),
+  ]);
+
+  assert.match(home, /<ol class="feature-strip"/);
+  assert.equal((home.match(/class="feature-item"/g) || []).length, 3);
+  assert.match(styles, /--space-4:\s*16px/);
+  assert.match(styles, /--type-body-sm:\s*14px/);
+  assert.match(styles, /--color-text-muted:\s*#556359/i);
+  assert.match(styles, /:focus-visible/);
+
+  const contrast = (foreground, background) => {
+    const luminance = (hex) => {
+      const channels = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255);
+      const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+      return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+    };
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+
+  assert.ok(contrast('#556359', '#f7f6f1') >= 4.5, 'muted body text must meet WCAG AA for normal text');
+});
